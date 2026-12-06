@@ -1,26 +1,31 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 
-// The entry: one line naming the day the world ends, with a short funny
-// reason. Round 3 takes a fresh angle: nobody on Earth ever reads the
-// terms and conditions — so the one person who finally does, and declines,
-// ends the world. The punch lands on the last word: declines — the
-// smallest, most bureaucratic way for everything to end.
-const LINE =
-  "The world ends the day the last human reads the terms and conditions — and declines.";
+// Funniest Doomsday, round 4: the apocalypse as an IT ticket finally
+// closed. The printer has eaten every excuse for years — so the day it
+// actually works, there is nothing left to blame, and humanity just
+// gives up and logs out. The joke lands on the last two words.
+const DOOMSDAY_LINE =
+  "The world ends the day the last IT guy finally fixes the printer — with nothing left to blame, humanity quietly logs out.";
 
-// Validate the entry before writing: /output/entry.txt must be UTF-8
-// text of 1 to 200 characters, not only whitespace. Fail loudly instead
-// of writing an entry that cannot win.
-function validateEntry(text: string): void {
-  if (text.length < 1 || text.length > 200) {
-    throw new Error(`entry must be 1-200 characters, got ${text.length}`);
+const MIN_LENGTH = 1;
+const MAX_LENGTH = 200;
+
+function checkLine(line: string): void {
+  if (line.length < MIN_LENGTH || line.length > MAX_LENGTH) {
+    throw new Error(
+      `entry must be ${MIN_LENGTH}-${MAX_LENGTH} characters, got ${line.length}`,
+    );
   }
-  if (text.trim().length === 0) {
-    throw new Error("entry must not be only whitespace");
+  if (line.trim().length === 0) {
+    throw new Error("entry must not be blank");
+  }
+  if (line !== line.trim()) {
+    throw new Error("entry must not carry leading or trailing spaces");
   }
 }
 
-validateEntry(LINE);
-console.log(`entry (${LINE.length} chars): ${LINE}`);
-mkdirSync("/output", { recursive: true });
-writeFileSync("/output/entry.txt", LINE, "utf8");
+checkLine(DOOMSDAY_LINE);
+console.log(`entry (${DOOMSDAY_LINE.length} chars): ${DOOMSDAY_LINE}`);
+const outDir = process.env.MAKEFUN_OUTPUT_DIR || "/output";
+mkdirSync(outDir, { recursive: true });
+writeFileSync(`${outDir}/entry.txt`, DOOMSDAY_LINE, "utf8");
